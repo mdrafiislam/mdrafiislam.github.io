@@ -439,9 +439,9 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
           <ul class="did">
             <li>Developed the complete bare-metal C application firmware for a custom board on the STM32WB5MMG, splitting work between the Cortex-M4 application core and the Cortex-M0+ BLE core.</li>
             <li>Added a watchdog (about 32.8 s) and a fault guard that records each fault in an RTC backup register and restarts the board. Three failed starts within 30 s of boot send it to the USB DFU bootloader, so a bad build can always be reflashed without a reset button or debugger.</li>
-            <li>Moved the RTC and the BLE radio sleep clock to the 32.768 kHz crystal. One 2361 s BLE connection delivered 5244 packets (47,196 sample pairs) with none missing and no reset.</li>
+            <li>Moved the RTC and the BLE radio sleep clock to the 32.768 kHz crystal.</li>
             <li>Compared four calibration methods for the two-magnetometer noise cancellation; a 3x3 least-squares sensor-to-sensor fit cut the error during board rotation from 4.4 to 1.0 µT RMS in 5-fold held-out validation, close to the pair's measured 0.78 µT noise floor.</li>
-            <li>Wrote a Python script for automated bench testing (pyserial, bleak, STM32CubeProgrammer) that runs 17 checks on the board over USB serial, BLE and the DFU bootloader, with a simulated-board mode. Checks 1 to 8 passed on the first board.</li>
+            <li>Wrote a Python script for automated bench testing (pyserial, bleak, STM32CubeProgrammer) that runs 17 checks on the board over USB serial, BLE and the DFU bootloader, with a simulated-board mode.</li>
             <li>Diagnosed and fixed a dual-core clock ownership fault that let the BLE core power down the USB clock.</li>
           </ul>
           <figure class="shot">
