@@ -247,6 +247,9 @@ section { padding: clamp(48px, 7vw, 88px) 0 0; }
 .shot figcaption { margin-top: 6px; font-size: 0.9rem; color: var(--ink-2); }
 .shot.narrow { max-width: 268px; }
 .shot.wide { max-width: 100%; }
+.gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.gallery img { border-radius: 8px; background: #fff; }
+@media (max-width: 520px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .screens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 640px; }
 .screens img { border-radius: 14px; }
 .shot video { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
@@ -453,6 +456,17 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
             <img src="assets/friends2-enclosure.png" width="1800" height="620" alt="Rendering of the FRIENDS-2 enclosure from its STL file: on the left, the open shell seen from inside, with a rectangular window and side cut-outs; on the right, the closed outer face with the window and an end cut-out" loading="lazy" decoding="async">
             <figcaption>FRIENDS-2 enclosure I designed in Fusion 360, rendered from its STL file: inside (left) and outside (right), about 54 × 21 × 8 mm.</figcaption>
           </figure>
+          <figure class="shot wide">
+            <div class="gallery">
+              <a href="assets/f2-encl-angle.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/f2-encl-angle.jpg" width="640" height="640" alt="Printed enclosure at an angle, holding the FRIENDS-2 board" loading="lazy" decoding="async"></a>
+              <a href="assets/f2-encl-underside.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/f2-encl-underside.jpg" width="640" height="640" alt="Underside of the printed enclosure, with its window" loading="lazy" decoding="async"></a>
+              <a href="assets/f2-encl-usbc.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/f2-encl-usbc.jpg" width="640" height="640" alt="End of the printed enclosure with the board's USB-C connector" loading="lazy" decoding="async"></a>
+              <a href="assets/f2-encl-side.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/f2-encl-side.jpg" width="640" height="640" alt="Long side of the printed enclosure" loading="lazy" decoding="async"></a>
+              <a href="assets/f2-encl-side2.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/f2-encl-side2.jpg" width="640" height="640" alt="Other long side of the printed enclosure" loading="lazy" decoding="async"></a>
+              <a href="assets/f2-encl-end.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/f2-encl-end.jpg" width="640" height="640" alt="Closed end of the printed enclosure" loading="lazy" decoding="async"></a>
+            </div>
+            <figcaption>The enclosure printed on the Afinia H800, with the board fitted: angled view, underside, USB-C end, both sides and the far end.</figcaption>
+          </figure>
         </div>
         <details class="more">
           <summary>Engineering detail</summary>
@@ -482,6 +496,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
             <div><dt>Funding</dt><dd>NIH/NCI R01CA266170</dd></div>
             <div><dt>Stack</dt><dd><ul class="tags"><li>STM32WB5MMG</li><li>Cortex-M4 / M0+</li><li>Bare-metal C</li><li>FatFs</li><li>USB CDC / MSC / DFU</li><li>BLE GATT</li><li>LIS2MDL</li><li>Magnetometer calibration</li><li>IWDG watchdog</li><li>Stop 1 low power</li><li>32.768 kHz LSE</li><li>Automated bench testing (Python)</li><li>STM32CubeProgrammer</li><li>Fusion 360</li><li>3D printing (Afinia H800)</li><li>Claude Code</li></ul></dd></div>
             <div><dt>Code</dt><dd><a href="https://github.com/mdrafiislam/FRIENDS_2_STM32WB5" target="_blank" rel="noopener noreferrer">FRIENDS_2_STM32WB5</a></dd></div>
+            <div><dt>Enclosure</dt><dd><a href="assets/friends2-enclosure.stl" download="FRIENDS-2_enclosure.stl">STL file (222 KB)</a></dd></div>
           </dl>
         </aside>
       </article>
