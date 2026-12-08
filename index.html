@@ -438,8 +438,10 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <div class="body">
           <ul class="did">
             <li>Developed the complete bare-metal C application firmware for a custom board on the STM32WB5MMG, splitting work between the Cortex-M4 application core and the Cortex-M0+ BLE core.</li>
-            <li>Streams sensor samples over BLE GATT notifications at 20 Hz, logs to an SD card, and switches USB class at runtime so a host can read the card directly.</li>
+            <li>Added a watchdog (about 32.8 s) and a fault guard that records each fault in an RTC backup register and restarts the board. Three failed starts within 30 s of boot send it to the USB DFU bootloader, so a bad build can always be reflashed without a reset button or debugger.</li>
+            <li>Moved the RTC and the BLE radio sleep clock to the 32.768 kHz crystal. One 2361 s BLE connection delivered 5244 packets (47,196 sample pairs) with none missing and no reset.</li>
             <li>Compared four calibration methods for the two-magnetometer noise cancellation; a 3x3 least-squares sensor-to-sensor fit cut the error during board rotation from 4.4 to 1.0 µT RMS in 5-fold held-out validation, close to the pair's measured 0.78 µT noise floor.</li>
+            <li>Wrote a Python script for automated bench testing (pyserial, bleak, STM32CubeProgrammer) that runs 17 checks on the board over USB serial, BLE and the DFU bootloader, with a simulated-board mode. Checks 1 to 8 passed on the first board.</li>
             <li>Diagnosed and fixed a dual-core clock ownership fault that let the BLE core power down the USB clock.</li>
           </ul>
           <figure class="shot">
@@ -450,18 +452,22 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <details class="more">
           <summary>Engineering detail</summary>
           <ul>
-            <li>Dual LIS2MDL magnetometers over SPI at 20 Hz, computing per-sensor magnitude and a differential vector that cancels the Earth's field, with boot-time baseline zeroing.</li>
+            <li>Dual LIS2MDL magnetometers over SPI, sampled at 10 Hz in low-power mode between puffs and at 100 Hz during a puff (BLE and USB serial commands change the puff rate and sensor mode), with per-sensor magnitude, a differential vector that cancels the Earth's field, and boot-time baseline zeroing.</li>
+            <li>A timer-paced, interrupt-driven single-shot sampler for the pair, with set/reset offset cancellation, averaging the two readings per axis.</li>
             <li>Selected the LIS2MDL over the MEMSIC MMC5603NJ after testing the MMC5603NJ on an Arduino: lower unit cost and lower active current at matched noise (235 µA calculated versus 260 µA from the datasheet, at 20 Hz).</li>
             <li>Calibration methods compared: fixed offset, sphere fit, ellipsoid fit with rotation alignment, and a 3x3 least-squares sensor-to-sensor fit, each scored by 5-fold held-out validation on a 271 s rotation recording, with zero stability checked across board positions and both sampling modes.</li>
             <li>Traced 3x larger zero drift across board positions to a 20 % X/Y gain mismatch on one sensor (part tolerance ±7 %).</li>
-            <li>The 3x3 coefficients are fit offline and loaded onto the board over BLE commands; the firmware stores and applies them. The public repository currently has the boot-time zeroing version.</li>
+            <li>The 3x3 coefficients are fit offline and loaded onto the board over BLE commands; the firmware stores and applies them. The coefficient loading is not yet in the public repository.</li>
             <li>Event detection with TIM2 in PWM-input mode, measuring period and duty cycle of an external signal inside the ISR with running-mean hysteresis detection.</li>
             <li>Bounded interrupt latency: the ISR sets flags only, deferring SD card and USB work to the main loop.</li>
-            <li>SD logging on FatFs over SPI with a custom disk I/O layer, paired CSV run files, periodic sync, and safe close on stop.</li>
+            <li>SD logging on FatFs over SPI with a custom disk I/O layer, paired CSV run files, periodic sync, and safe close on stop; a logging run starts automatically at boot.</li>
+            <li>A timestamped SD event log of boots and their reset causes, run starts and stops, USB mode changes and calibration captures.</li>
             <li>Runtime USB class switching: boots as a CDC virtual COM port for commands and streaming, switches to USB Mass Storage on command, and returns to CDC on eject.</li>
-            <li>BLE through the STM32_WPAN stack on CPU2, with ATT MTU exchange on connect to carry full-size packets.</li>
+            <li>BLE through the STM32_WPAN stack on CPU2, with ATT MTU exchange on connect; notifications are batched, up to 244 bytes each (packet v5), carrying timestamped magnetometer and puff records.</li>
+            <li>BLE commands to enter the DFU bootloader, switch USB from mass storage back to the serial port, and start a 60 s calibration capture to its own SD file.</li>
             <li>Software-triggered USB DFU: a serial command closes open files, detaches USB, sets a flag in an RTC backup register and resets, so the next boot jumps to the ST system bootloader before any clock or peripheral initialisation.</li>
             <li>Claimed the USB 48 MHz clock through a hardware semaphore so the BLE core cannot power it down, and added a runtime guard.</li>
+            <li>Low power, in development: Stop 1 sleep that wakes on the puff RF edge and on an RTC alarm every 25 s to service the watchdog, and the system clock lowered from 64 to 32 MHz. First battery-current readings: 0.431 mA asleep and about 8 mA awake, against 12.09 mA awake at 64 MHz.</li>
           </ul>
         </details>
         <aside>
@@ -469,7 +475,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
             <div><dt>Role</dt><dd>Sole developer (AI-assisted with Claude Code)</dd></div>
             <div><dt>Dates</dt><dd>January 2026 – present</dd></div>
             <div><dt>Funding</dt><dd>NIH/NCI R01CA266170</dd></div>
-            <div><dt>Stack</dt><dd><ul class="tags"><li>STM32WB5MMG</li><li>Cortex-M4 / M0+</li><li>Bare-metal C</li><li>FatFs</li><li>USB CDC / MSC / DFU</li><li>BLE GATT</li><li>LIS2MDL</li><li>Magnetometer calibration</li><li>Claude Code</li></ul></dd></div>
+            <div><dt>Stack</dt><dd><ul class="tags"><li>STM32WB5MMG</li><li>Cortex-M4 / M0+</li><li>Bare-metal C</li><li>FatFs</li><li>USB CDC / MSC / DFU</li><li>BLE GATT</li><li>LIS2MDL</li><li>Magnetometer calibration</li><li>IWDG watchdog</li><li>Stop 1 low power</li><li>32.768 kHz LSE</li><li>Automated bench testing (Python)</li><li>STM32CubeProgrammer</li><li>Claude Code</li></ul></dd></div>
             <div><dt>Code</dt><dd><a href="https://github.com/mdrafiislam/FRIENDS_2_STM32WB5" target="_blank" rel="noopener noreferrer">FRIENDS_2_STM32WB5</a></dd></div>
           </dl>
         </aside>
@@ -780,7 +786,8 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
           <li>Fault injection: deliberately corrupted a known-good log file to confirm the pipeline detects and reports each fault.</li>
           <li>Multi-device characterization on an electromechanical test fixture (FRIENDS).</li>
           <li>24-hour validation protocol with false-positive analysis and a minimum-duration filter (FRIENDS).</li>
-          <li>Manual regression runs of the validation suite after firmware changes.</li>
+          <li>Manual regression runs of the validation suite after firmware changes (FRIENDS).</li>
+          <li>Automated bench testing: a Python script runs 17 checks on the board over USB serial, BLE and the DFU bootloader (FRIENDS-2).</li>
           <li>Output consistency checks between a released executable and its source scripts.</li>
           <li>Sensor calibration methods compared by 5-fold held-out validation on a recorded rotation run (FRIENDS-2).</li>
         </ul>
@@ -811,16 +818,16 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <p>Levels are stated where they apply.</p>
     </div>
     <div class="skills">
-      <div class="skill"><h3>Embedded firmware</h3><p>Bare-metal C, C++, interrupt-driven architecture, DMA, low-power design, timing-critical control, 64-bit extended POSIX timestamping, SPI flash logging, binary log format design, BLE DFU</p></div>
+      <div class="skill"><h3>Embedded firmware</h3><p>Bare-metal C, C++, interrupt-driven architecture, DMA, low-power design, timing-critical control, 64-bit extended POSIX timestamping, SPI flash logging, binary log format design, BLE DFU, independent watchdog and fault-reset recovery, Stop-mode sleep with RTC and GPIO wake-up</p></div>
       <div class="skill"><h3>Microcontrollers</h3><p>STM32 (STM32L476, STM32WB5MMG), MSP430 (MSP430G2433), nRF52832, ESP32</p></div>
       <div class="skill"><h3>RTOS</h3><p>FreeRTOS <em>(basic)</em>, Zephyr <em>(familiar)</em></p></div>
       <div class="skill"><h3>Interfaces and protocols</h3><p>SPI (master and slave), I2C, UART, ADC, GPIO, USB (CDC, MSC, DFU), Bluetooth Low Energy (GATT, GAP, DFU)</p></div>
       <div class="skill"><h3>Hardware bring-up and debug</h3><p>Oscilloscope signal inspection, JTAG and SWD debugging, hand soldering and board rework, PCB modification, schematic revision, sensor calibration, mixed-signal bring-up</p></div>
-      <div class="skill"><h3>Test and characterization</h3><p>Multi-device characterization campaigns, electromechanical test fixtures, unattended multi-day logging, regression validation after firmware changes, binary log decoding and verification</p></div>
+      <div class="skill"><h3>Test and characterization</h3><p>Multi-device characterization campaigns, electromechanical test fixtures, unattended multi-day logging, regression validation after firmware changes, automated bench testing in Python over USB serial, BLE and DFU (FRIENDS-2), binary log decoding and verification</p></div>
       <div class="skill"><h3>Sensing and signal processing</h3><p>IMUs, load cells, thermistors, capacitive touch, electromagnetic sensing, Hall-effect and AMR magnetic sensing, magnetometer calibration, datasheet-based sensor selection, ADC resolution analysis, sensor fusion; filter design, FIR anti-alias filtering, zero-phase filtering and decimation, feature extraction, multi-stream timestamp synchronization</p></div>
       <div class="skill"><h3>Machine learning</h3><p>PyTorch, TensorFlow, Keras, scikit-learn; 1D CNNs, CNN-BiLSTM, 1D U-Net, dilated residual CNNs, Rank-N-Contrast, YOLOv5, XGBoost, LightGBM, random forest</p></div>
       <div class="skill"><h3>Validation and statistics</h3><p>Leave-one-subject-out and nested cross-validation, per-fold refitting, Bland-Altman, Lin's concordance, Friedman and Holm-corrected Wilcoxon tests, bootstrap confidence intervals</p></div>
-      <div class="skill"><h3>Languages and tools</h3><p>C, C++, Python, MATLAB; Git, STM32CubeIDE, Code Composer Studio, Segger Embedded Studio, EasyPC, KiCad 10 (TMAG5253 test boards), Autodesk Fusion 360; Claude Code and Codex in daily practice</p></div>
+      <div class="skill"><h3>Languages and tools</h3><p>C, C++, Python, MATLAB; Git, STM32CubeIDE, Code Composer Studio, Segger Embedded Studio, EasyPC, KiCad 10 (TMAG5253 test boards, RP2040 development board), STM32CubeProgrammer, Autodesk Fusion 360; Claude Code and Codex in daily practice</p></div>
     </div>
   </div>
 </section>
