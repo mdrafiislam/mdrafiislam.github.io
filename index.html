@@ -680,6 +680,45 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         </aside>
       </article>
 
+      <!-- RP2040 development board -->
+      <article class="part" id="p-rp2040">
+        <header>
+          <h3>RP2040 development board: 4-layer PCB in KiCad 10</h3>
+          <p class="why">A compact RP2040 board with USB-C programming, single-cell LiPo charging and Raspberry Pi Pico pin-compatible headers, designed to a written specification within 24 hours as a design assessment.</p>
+        </header>
+        <div class="body">
+          <ul class="did">
+            <li>Captured the schematic in KiCad 10 on three hierarchical sheets: USB-C, charger and power; RP2040, flash and clock; headers, debug and mounting.</li>
+            <li>Designed the power path: an MCP73831 charger (100 mA, 4.20 V) for a JST-PH LiPo cell, an AP2112K 3.3 V LDO, and a Schottky diode and P-channel MOSFET load-sharing circuit so the board runs from USB while charging and from the cell otherwise.</li>
+            <li>Laid out and routed a 21 × 62 mm, 4-layer board (signal, ground plane, 3.3 V plane, signal) with 59 parts on both sides, and routed USB D+ and D− as a differential pair for a 90 Ω target.</li>
+            <li>Submitted the design with 0 DRC errors: schematic PDF, Gerber and drill files, pick-and-place files, a BOM with manufacturer part numbers, and the KiCad project.</li>
+          </ul>
+          <figure class="shot wide">
+            <a href="assets/rp2040-layout.png" target="_blank" rel="noopener noreferrer"><img src="assets/rp2040-layout.png" width="768" height="352" alt="KiCad layout of the 21 by 62 millimetre RP2040 development board: USB-C connector at the left edge, the RP2040 near the centre, Pico-style header rows along both long edges and a mounting hole in each corner" loading="lazy" decoding="async"></a>
+            <figcaption>Board layout in KiCad 10: 21 × 62 mm, four layers, parts on both sides.</figcaption>
+          </figure>
+        </div>
+        <details class="more">
+          <summary>Engineering detail</summary>
+          <ul>
+            <li>USB-C: 5.1 kΩ CC pull-downs, USBLC6-2P6 ESD protection, and 27 Ω series resistors on D+ and D−.</li>
+            <li>VBUS and VSYS sense dividers to RP2040 GPIO and ADC inputs; the LDO enable pin is brought to the header.</li>
+            <li>USB pair at 0.28 mm width and 0.15 mm gap, 0.5 mm power tracks, and one decoupling capacitor at each RP2040 supply pin.</li>
+            <li>33 parts on top and 26 on the bottom; four plated, grounded mounting holes.</li>
+            <li>W25Q16JV QSPI flash and a 12 MHz crystal.</li>
+          </ul>
+        </details>
+        <aside>
+          <dl>
+            <div><dt>Role</dt><dd>Sole designer</dd></div>
+            <div><dt>Dates</dt><dd>December 2026</dd></div>
+            <div><dt>Status</dt><dd>Design submitted, 0 DRC errors</dd></div>
+            <div><dt>Stack</dt><dd><ul class="tags"><li>RP2040</li><li>KiCad 10</li><li>4-layer PCB</li><li>USB-C</li><li>LiPo charging</li><li>MCP73831</li><li>AP2112K</li></ul></dd></div>
+            <div><dt>Links</dt><dd class="part-links"><a href="https://alabama.box.com/s/bfftyvt4tld3mwaxfoyezvo3y6bv67wd" target="_blank" rel="noopener noreferrer">Design files (zip)</a></dd></div>
+          </dl>
+        </aside>
+      </article>
+
       <!-- FRIENDS BLE Android app -->
       <article class="part" id="p-android">
         <header>
